@@ -1,0 +1,121 @@
+{
+  "app": "Videoteca",
+  "skip": "Pular para o conteúdo",
+  "nav": {
+    "library": "Biblioteca",
+    "videos": "Gerenciar vídeos",
+    "categories": "Categorias",
+    "users": "Usuários",
+    "account": "Minha conta",
+    "logout": "Sair",
+    "menu": "Menu",
+    "language": "Idioma"
+  },
+  "common": {
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "cancel": "Cancelar",
+    "edit": "Editar {name}",
+    "delete": "Excluir {name}",
+    "deleteAction": "Excluir",
+    "loading": "Carregando…",
+    "retry": "Tentar de novo",
+    "name": "Nome",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "page": "Página {page} de {total}",
+    "close": "Fechar"
+  },
+  "auth": {
+    "signIn": "Entrar",
+    "signingIn": "Entrando…",
+    "email": "E-mail",
+    "password": "Senha",
+    "confirmPassword": "Confirmar senha",
+    "passwordHint": "No mínimo 8 caracteres.",
+    "passwordMismatch": "As senhas não são iguais.",
+    "noAccount": "Ainda não tem conta?",
+    "createAccount": "Criar conta",
+    "creating": "Criando…",
+    "hasAccount": "Já tem uma conta?",
+    "expired": "Sua sessão terminou. Entre de novo."
+  },
+  "library": {
+    "title": "Biblioteca",
+    "search": "Buscar por título ou descrição",
+    "category": "Categoria",
+    "allCategories": "Todas as categorias",
+    "empty": "Nenhum vídeo encontrado",
+    "emptyHint": "Tente outra busca ou categoria.",
+    "play": "Assistir {title}",
+    "open": "Abrir {title} em nova aba",
+    "results": "{n} vídeos | {n} vídeo | {n} vídeos"
+  },
+  "videos": {
+    "title": "Gerenciar vídeos",
+    "new": "Novo vídeo",
+    "edit": "Editar vídeo",
+    "fieldTitle": "Título",
+    "description": "Descrição",
+    "url": "URL do vídeo",
+    "urlHint": "Links do YouTube tocam dentro da biblioteca.",
+    "category": "Categoria",
+    "choose": "Escolha uma categoria",
+    "empty": "Nenhum vídeo ainda",
+    "emptyHint": "Adicione o primeiro pelo botão acima.",
+    "needCategory": "Crie uma categoria antes de adicionar vídeos.",
+    "saved": "Vídeo salvo.",
+    "deleted": "Vídeo excluído."
+  },
+  "categories": {
+    "title": "Categorias",
+    "new": "Nova categoria",
+    "edit": "Editar categoria",
+    "empty": "Nenhuma categoria ainda",
+    "emptyHint": "As categorias organizam os vídeos da biblioteca.",
+    "saved": "Categoria salva.",
+    "deleted": "Categoria excluída."
+  },
+  "users": {
+    "title": "Usuários",
+    "empty": "Nenhum usuário",
+    "emptyHint": "",
+    "new": "Novo usuário",
+    "edit": "Editar usuário",
+    "role": "Função",
+    "roles": {
+      "ADMIN": "Administrador",
+      "USER": "Usuário"
+    },
+    "passwordOptional": "Nova senha (em branco mantém a atual)",
+    "saved": "Usuário salvo.",
+    "deleted": "Usuário excluído.",
+    "you": "Você"
+  },
+  "account": {
+    "title": "Minha conta",
+    "saved": "Conta atualizada."
+  },
+  "confirm": {
+    "title": "Excluir “{name}”?",
+    "text": "Não dá para desfazer."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "back": "Voltar à biblioteca"
+  },
+  "errors": {
+    "UNKNOWN": "Algo deu errado. Tente de novo.",
+    "NETWORK": "Não conseguimos falar com o servidor. Confira a conexão e tente de novo.",
+    "INVALID_CREDENTIALS": "E-mail ou senha incorretos.",
+    "ALREADY_EXISTS": "Este nome ou e-mail já está em uso.",
+    "IN_USE": "Esta categoria tem vídeos. Mova ou exclua os vídeos primeiro.",
+    "NOT_FOUND": "Este item não existe mais.",
+    "CATEGORY_NOT_FOUND": "Esta categoria não existe mais.",
+    "VALIDATION_ERROR": "Confira os campos e tente de novo.",
+    "FORBIDDEN": "Você não tem permissão para fazer isso.",
+    "LAST_ADMIN": "O último administrador não pode ser removido.",
+    "TOO_MANY_REQUESTS": "Muitas tentativas. Espere um minuto e tente de novo.",
+    "UNAUTHENTICATED": "Sua sessão terminou. Entre de novo."
+  }
+}

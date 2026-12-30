@@ -1,68 +1,89 @@
 <script setup>
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import api from '@/services/api'; // Importa a API para fazer chamadas ao backend
+import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import BaseField from '@/components/BaseField.vue'
+import StatusMessage from '@/components/StatusMessage.vue'
+import { errorKey } from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
 
-const router = useRouter();
-const name = ref('');
-const email = ref('');
-const password = ref('');
-const confirmPassword = ref('');
-const errorMessage = ref('');
+const auth = useAuthStore()
+const router = useRouter()
+const { t, te } = useI18n()
+const form = reactive({ name: '', email: '', password: '' })
+const confirmation = ref('')
+const mismatch = ref(false)
+const error = ref('')
+const busy = ref(false)
 
-const register = async () => {
-  if (password.value !== confirmPassword.value) {
-    errorMessage.value = 'As senhas não coincidem!';
-    return;
+async function submit() {
+  mismatch.value = form.password !== confirmation.value
+
+  if (mismatch.value) {
+    return
   }
+
+  busy.value = true
+  error.value = ''
 
   try {
-    const response = await api.post('/users', {
-      name: name.value,
-      email: email.value,
-      password: password.value
-    });
-
-    alert('Cadastro realizado com sucesso!');
-    router.push('/login'); // Redireciona para a tela de login após o cadastro
-  } catch (error) {
-    errorMessage.value = error.response?.data?.error || 'Erro ao registrar usuário';
+    await auth.register({ ...form })
+    await router.push({ name: 'library' })
+  } catch (failure) {
+    error.value = t(errorKey(failure, te))
+  } finally {
+    busy.value = false
   }
-};
+}
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-gray-100">
-    <div class="bg-white p-8 shadow-lg rounded-lg w-full max-w-md">
-      <h2 class="text-2xl font-semibold text-center text-gray-700 mb-6">Cadastro</h2>
-      
-      <div class="space-y-4">
-        <input v-model="name" placeholder="Nome" type="text" class="input-field" />
-        <input v-model="email" placeholder="E-mail" type="email" class="input-field" />
-        <input v-model="password" placeholder="Senha" type="password" class="input-field" />
-        <input v-model="confirmPassword" placeholder="Confirme a senha" type="password" class="input-field" />
+  <h1 class="mb-6 text-2xl font-bold">{{ t('auth.createAccount') }}</h1>
+  <StatusMessage v-if="error" type="error">{{ error }}</StatusMessage>
 
-        <button @click="register" class="btn-primary">Cadastrar</button>
+  <form class="space-y-5" @submit.prevent="submit">
+    <BaseField
+      v-model="form.name"
+      :label="t('common.name')"
+      autocomplete="name"
+      maxlength="191"
+      required
+    />
+    <BaseField
+      v-model="form.email"
+      :label="t('auth.email')"
+      type="email"
+      autocomplete="username"
+      maxlength="191"
+      required
+    />
+    <BaseField
+      v-model="form.password"
+      :label="t('auth.password')"
+      :hint="t('auth.passwordHint')"
+      type="password"
+      autocomplete="new-password"
+      minlength="8"
+      maxlength="72"
+      required
+    />
+    <BaseField
+      v-model="confirmation"
+      :label="t('auth.confirmPassword')"
+      :error="mismatch ? t('auth.passwordMismatch') : ''"
+      type="password"
+      autocomplete="new-password"
+      required
+    />
+    <button type="submit" class="btn btn-primary w-full" :disabled="busy">
+      {{ busy ? t('auth.creating') : t('auth.createAccount') }}
+    </button>
+  </form>
 
-        <p v-if="errorMessage" class="text-red-500 text-sm text-center">
-          {{ errorMessage }}
-        </p>
-      </div>
-
-      <p class="text-center mt-4 text-gray-600">
-        Já tem uma conta?
-        <router-link to="/login" class="text-blue-600 hover:underline">Faça login</router-link>
-      </p>
-    </div>
-  </div>
+  <p class="mt-6 text-sm text-zinc-300">
+    {{ t('auth.hasAccount') }}
+    <RouterLink :to="{ name: 'login' }" class="font-medium text-amber-400 underline">{{
+      t('auth.signIn')
+    }}</RouterLink>
+  </p>
 </template>
-
-<style scoped>
-.input-field {
-  @apply w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring focus:ring-blue-300;
-}
-
-.btn-primary {
-  @apply w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition duration-300;
-}
-</style>

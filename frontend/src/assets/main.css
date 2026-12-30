@@ -1,35 +1,57 @@
-@import './base.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
-}
-
-a,
-.green {
-  text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
-}
-
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
+@layer base {
+  :root {
+    color-scheme: dark;
   }
-}
 
-@media (min-width: 1024px) {
   body {
-    display: flex;
-    place-items: center;
+    @apply bg-zinc-950 text-zinc-100 antialiased;
   }
 
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-amber-300;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-amber-400 text-zinc-950 hover:bg-amber-300;
+  }
+
+  .btn-secondary {
+    @apply border border-zinc-600 text-zinc-100 hover:bg-zinc-800;
+  }
+
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700;
+  }
+
+  .btn-icon {
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white;
+  }
+
+  .input {
+    @apply block min-h-11 w-full rounded-md border-zinc-600 bg-zinc-900 text-base text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400 focus:ring-amber-400 sm:text-sm;
+  }
+
+  .label {
+    @apply mb-1 block text-sm font-medium text-zinc-200;
+  }
+
+  .panel {
+    @apply rounded-lg border border-zinc-800 bg-zinc-900;
   }
 }

@@ -1,7 +1,12 @@
+<script setup>
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+</script>
+
 <template>
-  <div class="flex flex-col items-center justify-center min-h-screen bg-gray-100">
-    <h1 class="text-4xl font-bold text-red-500">404</h1>
-    <p class="text-lg text-gray-700">Página não encontrada</p>
-    <router-link to="/" class="mt-4 text-blue-600 hover:underline">Voltar para o início</router-link>
-  </div>
+  <h1 class="mb-6 text-2xl font-bold">{{ t('notFound.title') }}</h1>
+  <RouterLink :to="{ name: 'library' }" class="btn btn-primary">{{
+    t('notFound.back')
+  }}</RouterLink>
 </template>

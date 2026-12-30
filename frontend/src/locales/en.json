@@ -1,0 +1,121 @@
+{
+  "app": "Video Library",
+  "skip": "Skip to content",
+  "nav": {
+    "library": "Library",
+    "videos": "Manage videos",
+    "categories": "Categories",
+    "users": "Users",
+    "account": "My account",
+    "logout": "Log out",
+    "menu": "Menu",
+    "language": "Language"
+  },
+  "common": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "edit": "Edit {name}",
+    "delete": "Delete {name}",
+    "deleteAction": "Delete",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "name": "Name",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {total}",
+    "close": "Close"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordHint": "At least 8 characters.",
+    "passwordMismatch": "The passwords do not match.",
+    "noAccount": "No account yet?",
+    "createAccount": "Create account",
+    "creating": "Creating…",
+    "hasAccount": "Already have an account?",
+    "expired": "Your session has ended. Sign in again."
+  },
+  "library": {
+    "title": "Library",
+    "search": "Search by title or description",
+    "category": "Category",
+    "allCategories": "All categories",
+    "empty": "No videos found",
+    "emptyHint": "Try another search or category.",
+    "play": "Play {title}",
+    "open": "Open {title} in a new tab",
+    "results": "{n} videos | {n} video | {n} videos"
+  },
+  "videos": {
+    "title": "Manage videos",
+    "new": "New video",
+    "edit": "Edit video",
+    "fieldTitle": "Title",
+    "description": "Description",
+    "url": "Video URL",
+    "urlHint": "YouTube links play inside the library.",
+    "category": "Category",
+    "choose": "Choose a category",
+    "empty": "No videos yet",
+    "emptyHint": "Add the first one with the button above.",
+    "needCategory": "Create a category before adding videos.",
+    "saved": "Video saved.",
+    "deleted": "Video deleted."
+  },
+  "categories": {
+    "title": "Categories",
+    "new": "New category",
+    "edit": "Edit category",
+    "empty": "No categories yet",
+    "emptyHint": "Categories organise the videos in the library.",
+    "saved": "Category saved.",
+    "deleted": "Category deleted."
+  },
+  "users": {
+    "title": "Users",
+    "empty": "No users",
+    "emptyHint": "",
+    "new": "New user",
+    "edit": "Edit user",
+    "role": "Role",
+    "roles": {
+      "ADMIN": "Administrator",
+      "USER": "User"
+    },
+    "passwordOptional": "New password (leave blank to keep the current one)",
+    "saved": "User saved.",
+    "deleted": "User deleted.",
+    "you": "You"
+  },
+  "account": {
+    "title": "My account",
+    "saved": "Account updated."
+  },
+  "confirm": {
+    "title": "Delete “{name}”?",
+    "text": "This cannot be undone."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to the library"
+  },
+  "errors": {
+    "UNKNOWN": "Something went wrong. Try again.",
+    "NETWORK": "We could not reach the server. Check your connection and try again.",
+    "INVALID_CREDENTIALS": "Wrong email or password.",
+    "ALREADY_EXISTS": "This name or email is already in use.",
+    "IN_USE": "This category has videos. Move or delete them first.",
+    "NOT_FOUND": "This item no longer exists.",
+    "CATEGORY_NOT_FOUND": "This category no longer exists.",
+    "VALIDATION_ERROR": "Check the fields and try again.",
+    "FORBIDDEN": "You do not have permission to do this.",
+    "LAST_ADMIN": "The last administrator cannot be removed.",
+    "TOO_MANY_REQUESTS": "Too many attempts. Wait a minute and try again.",
+    "UNAUTHENTICATED": "Your session has ended. Sign in again."
+  }
+}
