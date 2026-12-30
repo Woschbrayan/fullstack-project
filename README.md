@@ -1,142 +1,167 @@
-# Fullstack Project - Watch Brasil
+# Video Library
 
- **Gerenciamento de vídeos e categorias com autenticação de usuários**
+A full-stack application to organise and watch a catalogue of videos: a Fastify REST API, a Vue 3 interface and a MySQL database. It started as a technical challenge and was later reworked with roles, validation, tests and containers.
 
----
+![Library with search and category filter](docs/screenshots/library.png)
 
-## Sobre o Projeto
+| Managing videos | On a phone |
+| --- | --- |
+| ![Video form](docs/screenshots/video-form.png) | <img src="docs/screenshots/mobile.png" alt="Video list on a phone" width="240"> |
 
-Este é um **sistema Fullstack** desenvolvido como parte de um **desafio técnico da Watch Brasil**. O sistema permite que os usuários **cadastrados e autenticados** possam **gerenciar vídeos e categorias**.
+## The problem
 
-O projeto conta com **autenticação JWT**, um **backend em Node.js com Fastify** e um **frontend moderno com Vue.js e TailwindCSS**.
+Teams that collect video links in chats and spreadsheets lose track of them. This project keeps them in one searchable place, grouped by category, with accounts to control who can change the catalogue.
 
----
+## Features
 
-## Tecnologias Utilizadas
+- Search by title or description, filter by category, and pagination.
+- YouTube videos play on the page. The player loads only after a click, from the `youtube-nocookie.com` domain.
+- Create, edit and delete videos and categories. A category with videos cannot be deleted by accident.
+- Accounts with two roles. Users manage the catalogue and their own account; administrators also manage users.
+- Interface in Portuguese and English, usable on phones and with a keyboard.
+- OpenAPI documentation at `/docs`, a health check and optional OpenTelemetry traces.
 
-### Backend
-- ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)
-- ![Fastify](https://img.shields.io/badge/Fastify-000000?style=for-the-badge&logo=fastify&logoColor=white)
-- ![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
-- ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+## Technology
 
-### Frontend
-- ![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white)
-- ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-- ![Pinia](https://img.shields.io/badge/Pinia-F6B93B?style=for-the-badge&logo=vue.js&logoColor=white)
-- 
+| Part | Tools |
+| --- | --- |
+| API | Node.js 22, Fastify 5, Prisma 6, JWT, bcrypt |
+| Interface | Vue 3, Pinia, Vue Router, Vue I18n, Tailwind CSS 3, Vite 7 |
+| Database | MySQL 8.4 |
+| Quality | Node test runner, Vitest, ESLint, Prettier, GitHub Actions |
+| Operations | Docker Compose, nginx, OpenTelemetry, Jaeger |
 
-### Ferramentas de Desenvolvimento
-- ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-- ![Jest](https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white)
-- ![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)
+## Architecture
 
----
-
-## Instalação do Projeto
-
-### 🔹 **Pré-requisitos**
-Antes de iniciar, certifique-se de ter instalado:
-- **[Node.js](https://nodejs.org/en/download/)** (v20+)
-- **[Docker](https://www.docker.com/get-started)**
-- **[Git](https://git-scm.com/)**
-
-### **Clone o repositório**
-```bash
-# Clone este repositório
-$ git clone https://github.com/Woschbrayan/fullstack-project.git
-
-# Acesse a pasta do projeto
-$ cd fullstack-project
+```mermaid
+flowchart LR
+    Browser --> Web["nginx<br/>Vue application"]
+    Web -- "/api" --> API["Fastify API"]
+    API --> DB[(MySQL)]
+    API -. traces .-> Jaeger
 ```
 
-### **Configuração do Backend**
+- `backend/src/app.js` builds the API from a configuration and a database client, so tests run the real routes without opening a port.
+- Each file in `backend/src/routes` holds one resource. JSON schemas validate the input, shape the output and generate the documentation.
+- Errors always have the form `{ "error": "message", "code": "CODE" }`. The interface translates the code.
+- `ManagedList.vue` and `useCrud.js` implement the list, form and delete flow once for videos, categories and users.
+- Browser and API share one origin, through nginx in production and the Vite proxy in development.
+
+## Run with Docker
+
 ```bash
-# Acesse a pasta backend
-$ cd backend
-
-# Instale as dependências
-$ npm install
-
-# Inicie o banco de dados no Docker
-$ docker-compose up -d
-
-# Execute as migrations do Prisma
-$ npx prisma migrate dev --name init
-
-# Rode o servidor backend
-$ node server.js
+cp .env.example .env
 ```
-O backend rodará em: `http://localhost:3000`
 
-### **Configuração do Frontend**
+Fill in `JWT_SECRET` and `MYSQL_PASSWORD`, set `SEED_DEMO_DATA=true` to get the fictional accounts and sample videos, then:
+
 ```bash
-# Acesse a pasta frontend
-$ cd ../frontend
+docker compose up --build
+```
 
-# Instale as dependências
-$ npm install
+Open <http://localhost:8080>. With demo data, sign in as `admin@example.com` or `user@example.com`, password `demo-password`. Do not use demo data on a public server.
 
-# Execute o projeto
-$ npm run dev
+To see traces, set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318` in `.env`, run `docker compose --profile tracing up --build` and open <http://localhost:16686>.
 
-npm install  # Instalar dependências
+## Run without Docker
 
-# Instalar TailwindCSS e configurar
-npm install -D tailwindcss postcss autoprefixer
-npx tailwindcss init -p
+You need Node.js 22.15 or newer and a MySQL server.
 
-# Iniciar o frontend Vue.js
+```bash
+cd backend
+npm install
+cp .env.example .env      # set DATABASE_URL and JWT_SECRET
+npm run migrate
+SEED_DEMO_DATA=true npm run seed
 npm run dev
 ```
-O frontend rodará em: `http://localhost:5173`
-cd ../frontend
-npm install  # Instalar dependências
 
-# Instalar TailwindCSS e configurar
-npm install -D tailwindcss postcss autoprefixer
-npx tailwindcss init -p
-
-# Iniciar o frontend Vue.js
-npm run dev
-
----
-
-## Endpoints da API
-
-| Método | Rota           | Descrição                        |
-|--------|---------------|--------------------------------|
-| POST   | `/login`      | Autenticação e geração de JWT |
-| POST   | `/users`      | Criação de usuários           |
-| GET    | `/users`      | Listagem de usuários          |
-| POST   | `/categories` | Criação de categorias         |
-| GET    | `/categories` | Listagem de categorias        |
-| POST   | `/videos`     | Cadastro de vídeos            |
-| GET    | `/videos`     | Listagem de vídeos            |
-
----
-
-## Testes
-O projeto possui **testes unitários e de integração** utilizando **Jest e Supertest**.
+In another terminal:
 
 ```bash
-# Executar testes unitários
-$ npm test
-
-# Testes de carga com K6
-$ k6 run load-test.js
-
-
+cd frontend
+npm install
+npm run dev
 ```
 
----
-## Screenshots
+Open <http://localhost:5173>. The API documentation is at <http://localhost:3000/docs>.
 
-### Tela de Login
-![Tela de Login](docs/images/login_screen.png)
+### Configuration
 
-### Home
-![Dashboard](docs/images/home_screen.png)
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `DATABASE_URL` | MySQL connection | required |
+| `JWT_SECRET` | Signs sessions, at least 32 characters | required |
+| `JWT_EXPIRES_IN` | Session length | `8h` |
+| `HOST`, `PORT` | Address of the API | `127.0.0.1`, `3000` |
+| `CORS_ORIGINS` | Other origins allowed to call the API, comma-separated | none |
+| `TRUST_PROXY` | Read the client address from `X-Forwarded-For` | `false` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | OpenTelemetry collector | tracing off |
+| `VITE_API_URL` | API address, when it is not under `/api` (frontend, at build time) | `/api` |
 
+### First administrator
 
-**Desenvolvido por [Brayan Wosch](https://github.com/Woschbrayan)**
+New accounts are regular users. Create one in the interface and promote it:
+
+```bash
+cd backend && npm run user:promote -- you@example.com
+```
+
+## API
+
+| Method | Path | Access |
+| --- | --- | --- |
+| `POST` | `/login` | public |
+| `GET` | `/me` | signed in |
+| `POST` | `/users` | public registration |
+| `GET` | `/users` | administrators |
+| `PUT`, `DELETE` | `/users/:id` | own account or administrators |
+| `GET` | `/categories`, `/videos` | public |
+| `POST`, `PUT`, `DELETE` | `/categories`, `/videos` | signed in |
+| `GET` | `/health`, `/docs` | public |
+
+`GET /videos` accepts `search`, `categoryId`, `page` and `pageSize`. The `X-Total-Count` header has the number of matches.
+
+## Tests
+
+The API tests use a real MySQL database and delete all of its rows, so they refuse a database whose name does not end in `_test`.
+
+```bash
+cd backend
+export TEST_DATABASE_URL="mysql://root:root@localhost:3306/video_library_test"
+DATABASE_URL=$TEST_DATABASE_URL npm run migrate
+npm test && npm run lint
+```
+
+```bash
+cd frontend
+npm test && npm run lint && npm run build
+```
+
+GitHub Actions runs both suites, audits the dependencies and starts the complete Docker setup.
+
+## Security and privacy
+
+- The API does not start without a strong `JWT_SECRET`. Passwords are stored as bcrypt hashes and never returned.
+- The role is read from the database on each request, so a demotion or deletion takes effect at once.
+- Login accepts ten attempts per minute from one address and does not reveal whether an email exists.
+- The last administrator cannot be demoted or deleted.
+- nginx sends a Content Security Policy that only allows YouTube thumbnails and players from outside.
+
+## Known limitations
+
+- The session token is kept in `localStorage`, and logging out does not revoke it on the server before it expires.
+- Registration is open and there is no email confirmation or password recovery.
+- Any signed-in user can change any video or category.
+- Titles and descriptions are limited to 191 characters by the original database schema.
+
+## Roadmap
+
+- Sessions in HTTP-only cookies with server-side revocation.
+- Password recovery by email.
+- Longer descriptions, through a migration.
+- Pagination on the management pages.
+
+## Author
+
+[Brayan Wosch](https://github.com/Woschbrayan)
