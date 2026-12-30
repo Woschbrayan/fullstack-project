@@ -1,39 +1,49 @@
-version: "3.8"
-
 services:
-  mysql-db:
-    container_name: mysql-db  # Usamos o container existente
-    image: mysql:latest  # Garante compatibilidade com a imagem já usada
-    restart: always
+  db:
+    image: mysql:8.4
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: mydb
-    ports:
-      - "3306:3306"
-    networks:
-      - app_network
+      MYSQL_DATABASE: video_library
+      MYSQL_USER: video_library
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
     volumes:
-      - mysql_data:/var/lib/mysql
-    external: true  # Informa que o container já existe
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # TCP on purpose: the temporary server used for initialisation has no network.
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=$$MYSQL_USER --password=$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: mysql://video_library:${MYSQL_PASSWORD}@db:3306/video_library
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      TRUST_PROXY: "true"
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
 
   jaeger:
-    image: jaegertracing/all-in-one:latest
-    container_name: jaeger
-    restart: always
+    image: jaegertracing/all-in-one:1.76.0
+    profiles: [tracing]
     ports:
-      - "16686:16686" # Interface Web do Jaeger
-      - "4318:4318"   # OpenTelemetry Collector
-      - "14268:14268" # Recebe Traces OTLP HTTP
-      - "14250:14250" # Exportação via gRPC
-      - "6831:6831/udp"
-      - "6832:6832/udp"
-    networks:
-      - app_network
-
-networks:
-  app_network:
-    driver: bridge
+      - "127.0.0.1:16686:16686"
 
 volumes:
-  mysql_data:
-    external: true  # Garante que o volume de dados do MySQL não seja recriado
+  db-data:
